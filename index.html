@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្រងលំហាត់គណិតវិទ្យា - ចាន់ សុខហេង</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Moul&display=swap" rel="stylesheet">
+    <!-- html2canvas for downloading certificate -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-gold: #996515;
+            --light-gold: #f9e27d;
+            --dark-bg: #0a0a0a;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #1a1a1a;
+            color: var(--white);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: linear-gradient(145deg, #222, #111);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            position: relative;
+            text-align: center;
+        }
+
+        h1, h2 {
+            font-family: 'Moul', cursive;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .author-name {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--light-gold);
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            padding-top: 10px;
+        }
+
+        /* Form Styling */
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label { display: block; margin-bottom: 5px; color: var(--gold); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--gold);
+            background: #222;
+            color: white;
+            box-sizing: border-box;
+            font-family: 'Kantumruy Pro';
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, var(--light-gold), var(--dark-gold));
+            color: #000;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+            font-family: 'Kantumruy Pro';
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        /* Quiz Styling */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--light-gold);
+        }
+
+        .question-box {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-left: 5px solid var(--gold);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #333;
+            border: 1px solid var(--gold);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            font-family: 'Kantumruy Pro';
+        }
+
+        .option-btn:hover {
+            background: var(--gold);
+            color: black;
+        }
+
+        /* Certificate Styling - Gold Theme */
+        #certificate {
+            background: radial-gradient(circle, #fff9e6, #d4af37);
+            color: #333;
+            padding: 40px;
+            border: 12px double var(--dark-gold);
+            border-radius: 0;
+            text-align: center;
+            position: relative;
+            margin-top: 20px;
+            display: none; /* Hidden until end */
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .cert-title { font-family: 'Moul'; font-size: 2.2em; color: #856404; margin-bottom: 10px; }
+        .cert-body { font-size: 1.1em; margin: 15px 0; line-height: 1.6; }
+        .cert-info { font-weight: bold; color: #000; text-decoration: underline; }
+        .cert-score { font-size: 1.8em; color: #b8860b; font-weight: bold; margin: 15px 0; }
+        .cert-footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .signature { border-top: 2px solid #333; width: 180px; padding-top: 5px; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <!-- ផ្ទាំងដំបូង: ព័ត៌មានសិស្ស -->
+    <div id="start-screen">
+        <h1>កម្រងលំហាត់គណិតវិទ្យា</h1>
+        <p style="color: var(--light-gold); font-size: 1.1em;">មេរៀន៖ ការបញ្ចេញមួយចំនួនពីរ៉ាឌីកាល់</p>
+        
+        <div class="form-group">
+            <label>ឈ្មោះសិស្ស</label>
+            <input type="text" id="student-name" placeholder="បញ្ជូលឈ្មោះរបស់អ្នក">
+        </div>
+        
+        <div class="form-group">
+            <label>ភេទ</label>
+            <select id="student-gender">
+                <option value="ប្រុស">ប្រុស</option>
+                <option value="ស្រី">ស្រី</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>ជាសិស្សថ្នាក់ទី (បំពេញដោយខ្លួនឯង)</label>
+            <input type="text" id="student-grade" placeholder="ឧទាហរណ៍៖ ៩">
+        </div>
+
+        <div class="form-group">
+            <label>មកពីខេត្ត</label>
+            <select id="student-province">
+                <!-- Provinces populated by JS -->
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>មកពីសាលា (ឈ្មោះវិទ្យាល័យឬអនុវិទ្យាល័យ)</label>
+            <input type="text" id="student-school" placeholder="ឈ្មោះសាលារបស់អ្នក">
+        </div>
+
+        <button class="btn" onclick="startQuiz()">ចាប់ផ្តើមធ្វើលំហាត់</button>
+        <div class="author-name">រៀបរៀងដោយ៖ ចាន់ សុខហេង</div>
+    </div>
+
+    <!-- ផ្ទាំងលំហាត់ -->
+    <div id="quiz-screen" class="hidden">
+        <div class="quiz-header">
+            <span id="level-display">កម្រិត៖ ១</span>
+            <span id="progress-display">លំហាត់៖ ១/១០</span>
+            <span id="score-display">ពិន្ទុ៖ ០</span>
+        </div>
+        <div class="question-box" id="question-text">
+            <!-- Question text here -->
+        </div>
+        <div class="options-grid" id="options-container">
+            <!-- Options generated by JS -->
+        </div>
+        <div class="author-name">រៀបរៀងដោយ៖ ចាន់ សុខហេង</div>
+    </div>
+
+    <!-- ផ្ទាំងចុងក្រោយ (Certificate) -->
+    <div id="final-screen" class="hidden">
+        <div id="certificate">
+            <div class="cert-title">វិញ្ញាបនបត្របញ្ជាក់ការសិក្សា</div>
+            <p>វិញ្ញាបនបត្រនេះផ្តល់ជូនជូនដល់</p>
+            <div class="cert-body">
+                សិស្សឈ្មោះ៖ <span class="cert-info" id="res-name">...</span> ភេទ៖ <span class="cert-info" id="res-gender">...</span><br>
+                មកពី៖ <span class="cert-info" id="res-school">...</span><br> 
+                ខេត្ត៖ <span class="cert-info" id="res-province">...</span> ថ្នាក់ទី៖ <span class="cert-info" id="res-grade">...</span>
+            </div>
+            <p>ដែលបានបញ្ចប់វិញ្ញាសាគណិតវិទ្យាលើមេរៀន <b>"ការបញ្ចេញមួយចំនួនពីរ៉ាឌីកាល់"</b> ដោយជោគជ័យ</p>
+            <div class="cert-score">ពិន្ទុទទួលបាន៖ <span id="res-score">0</span>/50</div>
+            
+            <div class="cert-footer">
+                <div style="text-align: left;">
+                    ថ្ងៃទី៖ <span id="current-date"></span>
+                </div>
+                <div class="signature">
+                    អ្នករៀបរៀង<br>
+                    <b>ចាន់ សុខហេង</b>
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="downloadCert()">ទាញយករូបភាពវិញ្ញាបនបត្រ</button>
+        <button class="btn" onclick="location.reload()" style="background: #555; color: white;">ធ្វើឡើងវិញ</button>
+        <div class="author-name">រៀបរៀងដោយ៖ ចាន់ សុខហេង</div>
+    </div>
+</div>
+
+<script>
+    const provinces = ["ភ្នំពេញ", "កណ្តាល", "សៀមរាប", "បាត់ដំបង", "ព្រះសីហនុ", "កំពង់ចាម", "កំពង់ធំ", "កំពង់ស្ពឺ", "កំពង់ឆ្នាំង", "កំពត", "កែប", "កោះកុង", "ក្រចេះ", "មណ្ឌលគិរី", "ព្រះវិហារ", "ព្រៃវែង", "ពោធិ៍សាត់", "រតនគិរី", "ស្ទឹងត្រែង", "ស្វាយរៀង", "តាកែវ", "ឧត្តរមានជ័យ", "ប៉ៃលិន", "ត្បូងឃ្មុំ"];
+    
+    const provSelect = document.getElementById('student-province');
+    provinces.forEach(p => {
+        let opt = document.createElement('option');
+        opt.value = p; opt.text = p;
+        provSelect.add(opt);
+    });
+
+    const quizData = [
+        { level: 1, questions: [
+            { q: "√100", a: "10", o: ["20", "15", "50"] },
+            { q: "√169", a: "13", o: ["12", "14", "16"] },
+            { q: "√225", a: "15", o: ["25", "10", "12"] },
+            { q: "√400", a: "20", o: ["40", "10", "30"] },
+            { q: "√625", a: "25", o: ["15", "35", "20"] },
+            { q: "√900", a: "30", o: ["40", "20", "90"] },
+            { q: "√1600", a: "40", o: ["400", "20", "80"] },
+            { q: "√2500", a: "50", o: ["500", "25", "100"] },
+            { q: "√121", a: "11", o: ["12", "21", "10"] },
+            { q: "√81", a: "9", o: ["8", "7", "11"] }
+        ]},
+        { level: 2, questions: [
+            { q: "∛216", a: "6", o: ["16", "4", "36"] },
+            { q: "∛1000", a: "10", o: ["100", "20", "5"] },
+            { q: "∛(-27)", a: "-3", o: ["3", "-9", "9"] },
+            { q: "∛(-0.001)", a: "-0.1", o: ["-0.01", "0.1", "-1"] },
+            { q: "∜256", a: "4", o: ["16", "8", "2"] },
+            { q: "∜625", a: "5", o: ["15", "25", "50"] },
+            { q: "⁵√(-32)", a: "-2", o: ["2", "-4", "-8"] },
+            { q: "∛343", a: "7", o: ["6", "8", "9"] },
+            { q: "∜81", a: "3", o: ["9", "2", "4"] },
+            { q: "√0.04", a: "0.2", o: ["0.02", "2", "0.4"] }
+        ]},
+        { level: 3, questions: [
+            { q: "√3⁴", a: "9", o: ["3", "27", "81"] },
+            { q: "√2⁶", a: "8", o: ["16", "4", "32"] },
+            { q: "√5⁸", a: "625", o: ["125", "25", "3125"] },
+            { q: "∛2⁹", a: "8", o: ["4", "16", "2"] },
+            { q: "∛7¹²", a: "2401", o: ["343", "49", "7"] },
+            { q: "∜3¹⁶", a: "81", o: ["27", "9", "243"] },
+            { q: "√x⁶ (បើ x < 0)", a: "-x³", o: ["x³", "x⁶", "-x"] },
+            { q: "√(-15)²", a: "15", o: ["-15", "225", "0"] },
+            { q: "√(1-√2)²", a: "√2-1", o: ["1-√2", "√2+1", "-1"] },
+            { q: "√x²-6x+9 (បើ x < 3)", a: "3-x", o: ["x-3", "-(3-x)", "3"] }
+        ]},
+        { level: 4, questions: [
+            { q: "√32", a: "4√2", o: ["2√4", "16√2", "4"] },
+            { q: "√72", a: "6√2", o: ["2√6", "36√2", "6"] },
+            { q: "√108", a: "6√3", o: ["3√6", "18", "6"] },
+            { q: "√125", a: "5√5", o: ["25√5", "5", "15"] },
+            { q: "√200", a: "10√2", o: ["2√10", "100√2", "20"] },
+            { q: "√300", a: "10√3", o: ["3√10", "15", "100"] },
+            { q: "√(11-6√2)", a: "3-√2", o: ["√2-3", "3+√2", "2"] },
+            { q: "√(49/64)", a: "7/8", o: ["8/7", "7/6", "1/2"] },
+            { q: "√(a³√a²)", a: "a²", o: ["a", "a³", "√a"] },
+            { q: "√(x⁷/x³)", a: "x²", o: ["x⁴", "x", "x⁵"] }
+        ]},
+        { level: 5, questions: [
+            { q: "√(3+2√2)", a: "√2+1", o: ["√3+1", "2", "√2-1"] },
+            { q: "√(4+2√3)", a: "√3+1", o: ["√2+1", "2", "√3-1"] },
+            { q: "√(5-2√6)", a: "√3-√2", o: ["√2-√3", "√5", "1"] },
+            { q: "√(8-2√7)", a: "√7-1", o: ["1-√7", "√7+1", "2"] },
+            { q: "√(17+12√2)", a: "3+2√2", o: ["3-2√2", "4+√2", "5"] },
+            { q: "√(x+1+2√x)", a: "√x+1", o: ["x+1", "√x-1", "x"] },
+            { q: "√(2x-2√(x²-1))", a: "√x+1-√x-1", o: ["√x-1", "x", "√x+1"] },
+            { q: "√(x+2-2√x+1)", a: "√x+1-1", o: ["1-√x+1", "√x", "x"] },
+            { q: "√(x³+3x²+3x+1)", a: "(x+1)√x+1", o: ["x+1", "(x+1)²", "x-1"] },
+            { q: "√(√(√(256)))", a: "2", o: ["4", "16", "√2"] }
+        ]}
+    ];
+
+    let currentLevel = 0, currentQuestionIdx = 0, score = 0, studentInfo = {};
+
+    function startQuiz() {
+        studentInfo = {
+            name: document.getElementById('student-name').value,
+            gender: document.getElementById('student-gender').value,
+            grade: document.getElementById('student-grade').value,
+            province: document.getElementById('student-province').value,
+            school: document.getElementById('student-school').value
+        };
+        if(!studentInfo.name || !studentInfo.grade || !studentInfo.school) {
+            alert("សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់!");
+            return;
+        }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const levelData = quizData[currentLevel];
+        const qData = levelData.questions[currentQuestionIdx];
+        document.getElementById('level-display').innerText = `កម្រិត៖ ${levelData.level}`;
+        document.getElementById('progress-display').innerText = `លំហាត់៖ ${currentQuestionIdx + 1}/10`;
+        document.getElementById('question-text').innerHTML = `ចូរបញ្ចេញមួយចំនួនពីរ៉ាឌីកាល់៖ <br><br><b style="font-size: 1.2em; color: var(--gold);">${qData.q}</b>`;
+        
+        let options = [qData.a, ...qData.o];
+        options.sort(() => Math.random() - 0.5);
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, qData.a);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        if(selected === correct) score++;
+        document.getElementById('score-display').innerText = `ពិន្ទុ៖ ${score}`;
+        currentQuestionIdx++;
+        if(currentQuestionIdx >= 10) {
+            currentLevel++;
+            currentQuestionIdx = 0;
+        }
+        if(currentLevel >= 5) finishQuiz();
+        else showQuestion();
+    }
+
+    function finishQuiz() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('final-screen').classList.remove('hidden');
+        document.getElementById('certificate').style.display = 'block';
+        document.getElementById('res-name').innerText = studentInfo.name;
+        document.getElementById('res-gender').innerText = studentInfo.gender;
+        document.getElementById('res-school').innerText = studentInfo.school;
+        document.getElementById('res-province').innerText = studentInfo.province;
+        document.getElementById('res-grade').innerText = studentInfo.grade;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('km-KH');
+    }
+
+    function downloadCert() {
+        const cert = document.getElementById('certificate');
+        html2canvas(cert).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `កម្រងលំហាត់_${studentInfo.name}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
